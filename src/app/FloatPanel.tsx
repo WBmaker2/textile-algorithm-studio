@@ -7,6 +7,7 @@ type Props = {
     thread: 'warp' | 'weft'
     index: number
     start: number
+    id: string
   }) => void
 }
 
@@ -56,6 +57,10 @@ export function FloatPanel({ inspection, active, onJump }: Props) {
         </span>
       </div>
 
+      <p className="rule-text">
+        뜀실은 한 실이 위(또는 아래)로 이어지는 교차 수입니다. 여기서 결속은 반복 안에 위아래가 바뀌는 교차가 있다는 뜻이며, 실제 강도·촉감·제작 가능성은 계산하지 않습니다.
+      </p>
+
       {unbound.length > 0 && (
         <ul className="warnings">
           {unbound.map((item) => {
@@ -68,7 +73,12 @@ export function FloatPanel({ inspection, active, onJump }: Props) {
                   data-severity="warn"
                   data-active={active === key ? 'true' : undefined}
                   onClick={() =>
-                    onJump({ thread: item.thread, index: item.index, start: 0 })
+                    onJump({
+                      thread: item.thread,
+                      index: item.index,
+                      start: 0,
+                      id: key,
+                    })
                   }
                 >
                   <span className="warning__badge">결속 부족</span>
@@ -102,6 +112,7 @@ export function FloatPanel({ inspection, active, onJump }: Props) {
                       thread: run.thread,
                       index: run.index,
                       start: run.start,
+                      id: key,
                     })
                   }
                 >

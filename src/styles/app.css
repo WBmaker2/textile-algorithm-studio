@@ -130,6 +130,14 @@
   min-width: 0;
 }
 
+#observe-title,
+#design-title,
+#structure-panel,
+#inspect-title,
+#result-panel {
+  scroll-margin-top: 108px;
+}
+
 @media (max-width: 900px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
@@ -690,6 +698,11 @@
   text-wrap: balance;
 }
 
+.start__log {
+  align-self: flex-end;
+  width: fit-content;
+}
+
 .start__lead {
   font-size: var(--step-1);
   color: var(--ink-soft);
@@ -769,6 +782,23 @@
   color: var(--ink-faint);
 }
 
+.start__limits {
+  margin: 0;
+  max-width: 64ch;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+
+.result-challenge summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+}
+
+.result-challenge p {
+  margin: var(--gap-2) 0 0;
+}
+
 /* ---------- sticky action bar ---------- */
 
 .actionbar {
@@ -796,6 +826,31 @@
 @media (max-width: 640px) {
   .actionbar__hint {
     display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .start {
+    gap: var(--gap-3);
+    padding-block: 12px;
+  }
+
+  .start__predict {
+    gap: var(--gap-2);
+    padding: var(--gap-3);
+  }
+
+  .start__predict-title {
+    font-size: 0.84rem;
+  }
+
+  .choices {
+    gap: 6px;
+  }
+
+  .choice {
+    gap: var(--gap-2);
+    padding: 9px 10px;
   }
 }
 

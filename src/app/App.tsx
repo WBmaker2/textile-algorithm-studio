@@ -1,18 +1,15 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { inspectWeave } from '../engine/floatInspector'
 import { geometryStatus } from '../engine/threadGeometry'
-import {
-  plainWeave,
-  repeatTo,
-  toggleCell,
-  twill22,
-  twill22Mirror,
-  type Matrix,
-} from '../engine/weaveModel'
+import { plainWeave } from '../engine/weaveModel'
+import { clearLessonDraft } from './drafts'
 import { DesignPanel } from './DesignPanel'
 import { FloatPanel } from './FloatPanel'
+import { STAGE_NAMES } from './lessonProgress'
+import { LessonActionBar } from './LessonActionBar'
 import { MissionPanel } from './MissionPanel'
 import { ObservePanel } from './ObservePanel'
+import { PendingSizeDialog } from './PendingSizeDialog'
 import { DEFAULT_WARP_DYE, DEFAULT_WEFT_DYE, dyeHex } from './palette'
 import {
   deleteRecord,
@@ -25,146 +22,100 @@ import {
 } from './records'
 import { ResultPanel } from './ResultPanel'
 import { StartScreen } from './StartScreen'
-import { StructurePanel, type View } from './StructurePanel'
+import { StructurePanel } from './StructurePanel'
 import { SurfacePanel } from './SurfacePanel'
 import { UpdateLog } from './UpdateLog'
-
-const STAGES = ['관찰', '설계', '직조', '검사', '결과']
+import { useLessonSession } from './useLessonSession'
+import { useDesignActions } from './useDesignActions'
 
 export function App() {
-  const [started, setStarted] = useState(false)
-  const [prediction, setPrediction] = useState('')
-  const [matrix, setMatrix] = useState<Matrix>(() => plainWeave(4))
-  const [history, setHistory] = useState<Matrix[]>([])
-  const [future, setFuture] = useState<Matrix[]>([])
-  const [didEdit, setDidEdit] = useState(false)
-  const [visited, setVisited] = useState<Record<View, boolean>>({
-    crossing: true,
-    section: false,
-    loom: false,
-  })
-  const [didInspect, setDidInspect] = useState(false)
-  const [warpDye, setWarpDye] = useState(DEFAULT_WARP_DYE)
-  const [weftDye, setWeftDye] = useState(DEFAULT_WEFT_DYE)
-  const [view, setView] = useState<View>('crossing')
+  const {
+    started,
+    setStarted,
+    prediction,
+    setPrediction,
+    matrix,
+    setMatrix,
+    didEdit,
+    setDidEdit,
+    setDidObserve,
+    showRule,
+    setShowRule,
+    setStructureReviewed,
+    setDidInspect,
+    setDidSaveResult,
+    setDraftEnabled,
+    warpDye,
+    setWarpDye,
+    weftDye,
+    setWeftDye,
+    view,
+    setView,
+    wovenUntil,
+    setWovenUntil,
+    explanation,
+    setExplanation,
+    stageStates,
+  } = useLessonSession()
   const [sceneKey, setSceneKey] = useState(0)
   const [highlight, setHighlight] = useState<{
     row: number
     col: number
   } | null>(null)
   const [activeWarning, setActiveWarning] = useState<string | null>(null)
-  const [pendingSize, setPendingSize] = useState<number | null>(null)
-  const [wovenUntil, setWovenUntil] = useState<number | null>(null)
-  const [explanation, setExplanation] = useState('')
   const [logOpen, setLogOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [records, setRecords] = useState<WeaveRecord[]>(
     () => loadRecords().records,
   )
+  const {
+    pendingSize,
+    setPendingSize,
+    resetHistory,
+    commit,
+    canUndo,
+    canRedo,
+    toggle,
+    undo,
+    redo,
+    copyRow,
+    applyPreset,
+    applySize,
+    requestSize,
+    changeView,
+    jumpToWarning,
+  } = useDesignActions({
+    matrix,
+    setMatrix,
+    didEdit,
+    setDidEdit,
+    view,
+    setView,
+    setStructureReviewed,
+    setDidInspect,
+    setDidSaveResult,
+    setDraftEnabled,
+    setWovenUntil,
+    setHighlight,
+    setActiveWarning,
+  })
 
   const inspection = useMemo(() => inspectWeave(matrix), [matrix])
   const geometryOk = useMemo(() => geometryStatus(matrix) === 'ok', [matrix])
   const warpColor = dyeHex(warpDye)
   const weftColor = dyeHex(weftDye)
   const rows = matrix.length
-  const cols = matrix[0]?.length ?? 0
 
-  const stageStates = useMemo(() => {
-    const done = [
-      true,
-      didEdit,
-      visited.loom || visited.section,
-      didInspect,
-      records.length > 0,
-    ]
-    const firstOpen = done.findIndex((item) => !item)
-    return STAGES.map((_, index) =>
-      firstOpen === -1 || index < firstOpen
-        ? 'done'
-        : index === firstOpen
-          ? 'current'
-          : 'todo',
-    )
-  }, [didEdit, visited, didInspect, records.length])
-
-  const commit = useCallback(
-    (next: Matrix) => {
-      setHistory((prev) => [...prev, matrix])
-      setFuture([])
-      setDidEdit(true)
-      setMatrix(next)
-    },
-    [matrix],
-  )
-
-  const toggle = useCallback(
-    (row: number, col: number) => commit(toggleCell(matrix, row, col)),
-    [commit, matrix],
-  )
-
-  const undo = () => {
-    if (history.length === 0) return
-    setFuture((prev) => [matrix, ...prev])
-    setMatrix(history[history.length - 1])
-    setHistory((prev) => prev.slice(0, -1))
-  }
-
-  const redo = () => {
-    if (future.length === 0) return
-    setHistory((prev) => [...prev, matrix])
-    setMatrix(future[0])
-    setFuture((prev) => prev.slice(1))
-  }
-
-  const copyRow = () => {
-    const next = matrix.map((cells) => [...cells])
-    next[1 % rows] = [...matrix[0]]
-    commit(next)
-  }
-
-  const applyPreset = (preset: 'plain' | 'twill' | 'twillMirror') =>
-    commit(
-      preset === 'plain'
-        ? plainWeave(rows)
-        : preset === 'twill'
-          ? twill22(rows)
-          : twill22Mirror(rows),
-    )
-
-  const applySize = (size: number) => {
-    const surface = repeatTo(matrix, size)
-    commit(Array.from({ length: size }, (_, i) => surface[i].slice(0, size)))
-    setHighlight(null)
-    setActiveWarning(null)
-    setWovenUntil(null)
-    setPendingSize(null)
-  }
-
-  const requestSize = (size: number) => {
-    if (size === rows) return
-    if (size < rows) {
-      setPendingSize(size)
-      return
-    }
-    applySize(size)
-  }
-
-  const changeView = (next: View) => {
-    setVisited((prev) => ({ ...prev, [next]: true }))
-    setView(next)
-  }
-
-  const jumpToWarning = (run: {
-    thread: 'warp' | 'weft'
-    index: number
-    start: number
-  }) => {
-    setActiveWarning(`${run.thread}-${run.index}-${run.start}`)
-    setHighlight({
-      row: run.thread === 'weft' ? run.index % rows : run.start % rows,
-      col: run.thread === 'warp' ? run.index % cols : run.start % cols,
+  const scrollTo = (id: string, focusSelector?: string) => {
+    window.requestAnimationFrame(() => {
+      const target = document.getElementById(id)
+      target?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+      if (focusSelector) {
+        document.querySelector<HTMLElement>(focusSelector)?.focus({
+          preventScroll: true,
+        })
+      }
     })
-    changeView('crossing')
   }
 
   const buildRecord = () =>
@@ -185,11 +136,17 @@ export function App() {
   const saveDesign = () => {
     const saved = saveRecord(buildRecord())
     setRecords(saved.records)
+    const hasReflection = explanation.trim().length > 0
+    setDidSaveResult(saved.ok && hasReflection)
     setNotice(
       saved.ok
-        ? '이 기기에 설계를 저장했습니다. JSON으로도 내려받을 수 있습니다.'
+        ? hasReflection
+          ? '설명이 포함된 결과를 이 기기에 저장했습니다. JSON으로도 내려받을 수 있습니다.'
+          : '설명 미작성 초안으로 저장했습니다. 문장을 더한 뒤 다시 저장하면 결과 단계가 완료됩니다.'
         : '이 브라우저에서는 저장이 막혀 있습니다. JSON 내려받기로 기록을 보관하세요.',
     )
+    if (saved.ok) setDraftEnabled(!clearLessonDraft())
+    else setDraftEnabled(true)
   }
 
   const restoreDesign = (record: WeaveRecord) => {
@@ -200,6 +157,7 @@ export function App() {
     commit(record.parameters.matrix.map((cells) => [...cells]))
     setWarpDye(record.parameters.warpDye)
     setWeftDye(record.parameters.weftDye)
+    setDraftEnabled(true)
     setNotice(
       '저장한 설계를 복원했습니다. 되돌리기로 이전 격자로 돌아갈 수 있습니다.',
     )
@@ -219,6 +177,7 @@ export function App() {
   const runInspection = () => {
     changeView('crossing')
     setDidInspect(true)
+    setDraftEnabled(true)
     const needsWork =
       inspection.floats.some((run) => run.length > 4) ||
       inspection.unboundRows.length > 0 ||
@@ -228,29 +187,119 @@ export function App() {
         ? '검사 결과: 고쳐야 할 구간이 있습니다. 아래 검사 목록에서 위치로 이동할 수 있습니다.'
         : `검사 결과: 최대 뜀실 ${inspection.maxFloat}교차로 결속이 유지됩니다.`,
     )
-    document
-      .getElementById('inspect-title')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    scrollTo('inspect-title')
+  }
+
+  const toggleRule = () => {
+    const next = !showRule
+    setShowRule(next)
+    if (next) setDidObserve(true)
+    setDraftEnabled(true)
+  }
+
+  const updateExplanation = (value: string) => {
+    setExplanation(value)
+    setDidSaveResult(false)
+    setDraftEnabled(true)
+  }
+
+  const updateWarpDye = (value: string) => {
+    setWarpDye(value)
+    setDidSaveResult(false)
+    setDraftEnabled(true)
+  }
+
+  const updateWeftDye = (value: string) => {
+    setWeftDye(value)
+    setDidSaveResult(false)
+    setDraftEnabled(true)
+  }
+
+  const advanceLesson = () => {
+    const current = stageStates.findIndex((stage) => stage === 'current')
+    switch (current) {
+      case 0:
+        setShowRule(true)
+        setDidObserve(true)
+        setDraftEnabled(true)
+        scrollTo('observe-title')
+        break
+      case 1:
+        scrollTo('design-title', '.pegplan__cell')
+        break
+      case 2:
+        changeView('section')
+        scrollTo('structure-panel')
+        break
+      case 3:
+        runInspection()
+        break
+      case 4:
+        if (explanation.trim()) saveDesign()
+        else scrollTo('result-panel', '#result-explanation')
+        break
+      default:
+        scrollTo('result-panel')
+    }
+  }
+
+  const actionLabel = (() => {
+    switch (stageStates.findIndex((stage) => stage === 'current')) {
+      case 0:
+        return '평직 규칙표 보기'
+      case 1:
+        return '격자 한 칸 바꾸기'
+      case 2:
+        return '옆 단면 살펴보기'
+      case 3:
+        return '뜀실 검사'
+      case 4:
+        return explanation.trim() ? '설명 저장하기' : '결과 설명 적기'
+      default:
+        return '결과 확인'
+    }
+  })()
+
+  const restartLesson = () => {
+    clearLessonDraft()
+    setDraftEnabled(false)
+    setStarted(false)
+    setPrediction('')
+    setMatrix(plainWeave(4))
+    resetHistory()
+    setDidObserve(false)
+    setShowRule(false)
+    setDidEdit(false)
+    setStructureReviewed(false)
+    setDidInspect(false)
+    setDidSaveResult(false)
+    setWarpDye(DEFAULT_WARP_DYE)
+    setWeftDye(DEFAULT_WEFT_DYE)
+    setView('crossing')
+    setHighlight(null)
+    setActiveWarning(null)
+    setWovenUntil(null)
+    setExplanation('')
+    setNotice(null)
   }
 
   if (!started) {
     return (
       <>
         <StartScreen
+          onOpenLog={() => setLogOpen(true)}
           onStart={(choice) => {
             setPrediction(choice)
             setStarted(true)
+            setDidObserve(false)
+            setShowRule(false)
+            setDidEdit(false)
+            setStructureReviewed(false)
+            setDidInspect(false)
+            setDidSaveResult(false)
+            setDraftEnabled(true)
           }}
         />
-        <div className="actionbar">
-          <button
-            type="button"
-            className="ghost-button ghost-button--sm"
-            onClick={() => setLogOpen(true)}
-          >
-            업데이트 내역
-          </button>
-        </div>
         {logOpen && <UpdateLog onClose={() => setLogOpen(false)} />}
       </>
     )
@@ -278,7 +327,7 @@ export function App() {
       </header>
 
       <nav className="stages" aria-label="활동 단계">
-        {STAGES.map((stage, index) => (
+        {STAGE_NAMES.map((stage, index) => (
           <span className="stages__item" key={stage} data-state={stageStates[index]}>
             <span className="stages__num">{index + 1}</span>
             {stage}
@@ -292,6 +341,8 @@ export function App() {
             prediction={prediction}
             warpColor={warpColor}
             weftColor={weftColor}
+            showRule={showRule}
+            onToggleRule={toggleRule}
           />
           <DesignPanel
             matrix={matrix}
@@ -301,13 +352,13 @@ export function App() {
             onSizeChange={requestSize}
             onUndo={undo}
             onRedo={redo}
-            canUndo={history.length > 0}
-            canRedo={future.length > 0}
+            canUndo={canUndo}
+            canRedo={canRedo}
             onCopyRow={copyRow}
             warpDye={warpDye}
             weftDye={weftDye}
-            onWarpDye={setWarpDye}
-            onWeftDye={setWeftDye}
+            onWarpDye={updateWarpDye}
+            onWeftDye={updateWeftDye}
           />
           <MissionPanel matrix={matrix} />
         </div>
@@ -320,13 +371,20 @@ export function App() {
             inspection={inspection}
             geometryOk={geometryOk}
             wovenUntil={wovenUntil}
-            onWeaveStart={() => setWovenUntil(1)}
-            onWeaveNext={() =>
+            onWeaveStart={() => {
+              setWovenUntil(1)
+              setDraftEnabled(true)
+            }}
+            onWeaveNext={() => {
               setWovenUntil((prev) =>
                 prev === null || prev >= rows ? null : prev + 1,
               )
-            }
-            onWeaveReset={() => setWovenUntil(null)}
+              setDraftEnabled(true)
+            }}
+            onWeaveReset={() => {
+              setWovenUntil(null)
+              setDraftEnabled(true)
+            }}
           />
 
           <StructurePanel
@@ -359,7 +417,7 @@ export function App() {
 
           <ResultPanel
             explanation={explanation}
-            onExplanationChange={setExplanation}
+            onExplanationChange={updateExplanation}
             records={records}
             notice={notice}
             onSave={saveDesign}
@@ -368,79 +426,28 @@ export function App() {
             onDelete={(createdAt) =>
               setRecords(deleteRecord(createdAt).records)
             }
-            onRestart={() => {
-              setStarted(false)
-              setNotice(null)
-            }}
+            onRestart={restartLesson}
           />
         </div>
       </main>
 
-      <div className="actionbar">
-        <button
-          type="button"
-          className="button button--primary button--pulse"
-          onClick={runInspection}
-        >
-          뜀실 검사
-        </button>
-        <button
-          type="button"
-          className="ghost-button"
-          onClick={() => changeView('section')}
-        >
-          옆 단면 보기
-        </button>
-        <span className="actionbar__hint">
-          검사는 반복 경계를 넘어 이어지는 뜀실까지 셉니다.
-        </span>
-      </div>
+      <LessonActionBar
+        label={actionLabel}
+        pulse={stageStates.some((stage) => stage === 'current')}
+        onPrimary={advanceLesson}
+        onSection={() => {
+          changeView('section')
+          scrollTo('structure-panel')
+        }}
+      />
 
       {pendingSize !== null && (
-        <div
-          className="dialog-backdrop"
-          onClick={() => setPendingSize(null)}
-        >
-          <div
-            className="dialog"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="shrink-title"
-            onClick={(event) => event.stopPropagation()}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setPendingSize(null)
-            }}
-          >
-            <div className="dialog__head">
-              <h2 className="dialog__title" id="shrink-title">
-                반복 단위 줄이기
-              </h2>
-            </div>
-            <div className="dialog__body">
-              <p className="rule-text">
-                {rows}×{rows} 격자를 {pendingSize}×{pendingSize}로 줄이면 규칙이
-                달라질 수 있습니다. 이전 격자는 되돌리기로 복원할 수 있습니다.
-              </p>
-              <div className="row">
-                <button
-                  type="button"
-                  className="button button--primary"
-                  onClick={() => applySize(pendingSize)}
-                >
-                  줄이기
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  autoFocus
-                  onClick={() => setPendingSize(null)}
-                >
-                  취소
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <PendingSizeDialog
+          rows={rows}
+          pendingSize={pendingSize}
+          onConfirm={() => applySize(pendingSize)}
+          onCancel={() => setPendingSize(null)}
+        />
       )}
 
       {logOpen && <UpdateLog onClose={() => setLogOpen(false)} />}

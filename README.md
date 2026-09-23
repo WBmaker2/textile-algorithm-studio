@@ -16,7 +16,7 @@ npm run dev      # http://127.0.0.1:5173
 ## 검증
 
 ```bash
-npm test         # Vitest 41개 (엔진 규칙·뜀실·기하·미션·기록·컴포넌트)
+npm test         # Vitest 49개 (엔진 규칙·뜀실·기하·미션·기록·상태·초안·컴포넌트)
 npm run typecheck
 npm run lint
 npm run build    # dist/ 생성
@@ -46,7 +46,11 @@ src/
     threadGeometry.ts  실 교차 3D 폴리라인, 관통 판정
     missions.ts        평직·대각 능직·줄무늬 미션 판정
   app/               React UI (파일당 500줄 미만)
-    App.tsx            셸·상태·단계·다이얼로그
+    App.tsx            화면 셸·단계 전환
+    useLessonSession.ts 수업 진행 상태와 단계 계산
+    useDesignActions.ts 격자 편집·되돌리기·보기 전환
+    lessonProgress.ts  단계 상태 규칙
+    drafts.ts          브라우저 초안 저장·복원
     DesignPanel.tsx    관찰 뒤의 설계·규칙·실 색
     ObservePanel.tsx   엔진 가상 표본과 예측 대조
     MissionPanel.tsx   미션 3종 확인

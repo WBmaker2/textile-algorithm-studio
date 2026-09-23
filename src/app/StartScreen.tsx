@@ -24,14 +24,22 @@ export function predictionLabel(id: string): string {
 
 type Props = {
   onStart: (prediction: string) => void
+  onOpenLog: () => void
 }
 
-export function StartScreen({ onStart }: Props) {
+export function StartScreen({ onStart, onOpenLog }: Props) {
   const [prediction, setPrediction] = useState<string | null>(null)
 
   return (
     <div className="start">
       <div className="stack">
+        <button
+          type="button"
+          className="ghost-button ghost-button--sm start__log"
+          onClick={onOpenLog}
+        >
+          업데이트 내역
+        </button>
         <h1 className="start__question">
           무늬를 반복하면 실제 천도 짤 수 있을까?
         </h1>
@@ -68,7 +76,7 @@ export function StartScreen({ onStart }: Props) {
       <div className="start__actions">
         <button
           type="button"
-          className="button button--primary"
+          className="button button--primary button--pulse"
           disabled={!prediction}
           onClick={() => prediction && onStart(prediction)}
         >
@@ -78,6 +86,9 @@ export function StartScreen({ onStart }: Props) {
           약 25분 · 수학 · 미술 · 정보 · 예측을 고르면 시작할 수 있습니다.
         </span>
       </div>
+      <p className="start__limits">
+        이 활동은 실의 위아래 교차와 반복만 계산합니다. 장력·마찰·압축·실제 강도·촉감·제작 가능성은 계산하지 않습니다.
+      </p>
     </div>
   )
 }

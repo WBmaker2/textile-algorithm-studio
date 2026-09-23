@@ -11,14 +11,14 @@ describe('반복 격자 편집기', () => {
     render(<RepeatGrid matrix={plainWeave(3)} onToggle={() => {}} />)
 
     expect(screen.getAllByRole('button')).toHaveLength(9)
-    expect(screen.getByRole('button', { name: '씨실 2, 날실 1, 날실이 위' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '씨실 3, 날실 2, 날실이 위' })).toBeTruthy()
   })
 
   test('누른 셀의 행과 열을 그대로 알려준다', () => {
     const onToggle = vi.fn()
     render(<RepeatGrid matrix={twill22(4)} onToggle={onToggle} />)
 
-    fireEvent.click(screen.getByRole('button', { name: /씨실 2, 날실 3/ }))
+    fireEvent.click(screen.getByRole('button', { name: /씨실 3, 날실 4/ }))
 
     expect(onToggle).toHaveBeenCalledWith(2, 3)
   })
@@ -26,7 +26,7 @@ describe('반복 격자 편집기', () => {
   test('Space와 Enter로도 셀을 바꾼다', () => {
     const onToggle = vi.fn()
     render(<RepeatGrid matrix={plainWeave(2)} onToggle={onToggle} />)
-    const cell = screen.getByRole('button', { name: /씨실 0, 날실 0/ })
+    const cell = screen.getByRole('button', { name: /씨실 1, 날실 1/ })
 
     fireEvent.keyDown(cell, { key: ' ' })
     fireEvent.keyDown(cell, { key: 'Enter' })
@@ -37,13 +37,13 @@ describe('반복 격자 편집기', () => {
 
   test('방향키는 격자를 벗어나지 않고 순환한다', () => {
     render(<RepeatGrid matrix={plainWeave(3)} onToggle={() => {}} />)
-    const cell = screen.getByRole('button', { name: /씨실 0, 날실 0/ })
+    const cell = screen.getByRole('button', { name: /씨실 1, 날실 1/ })
 
     cell.focus()
     fireEvent.keyDown(cell, { key: 'ArrowLeft' })
 
     expect(document.activeElement).toBe(
-      screen.getByRole('button', { name: /씨실 0, 날실 2/ }),
+      screen.getByRole('button', { name: /씨실 1, 날실 3/ }),
     )
   })
 })

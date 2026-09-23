@@ -24,7 +24,7 @@ export function ResultPanel({
   onRestart,
 }: Props) {
   return (
-    <section className="panel" aria-labelledby="result-title">
+    <section className="panel" id="result-panel" aria-labelledby="result-title">
       <div className="panel__head">
         <h2 className="panel__title" id="result-title">
           결과 · 기록
@@ -36,7 +36,11 @@ export function ResultPanel({
           <span className="swatch-group__label">
             이 조직을 어떻게 설명하겠습니까?
           </span>
+          <span className="rule-text">
+            문장 시작: “내가 만든 무늬는 …”, “위아래가 바뀌는 간격은 …”, “다음에는 …을 바꿔 보겠다.”
+          </span>
           <textarea
+            id="result-explanation"
             rows={3}
             value={explanation}
             onChange={(event) => onExplanationChange(event.target.value)}
@@ -52,6 +56,12 @@ export function ResultPanel({
             }}
           />
         </label>
+        <details className="rule-text result-challenge">
+          <summary>고등학생 선택 도전: 반복 주기 설명하기</summary>
+          <p>
+            능직 규칙에 <code>mod 4</code>가 쓰인 까닭을 생각해 보세요. 4칸을 이동했을 때 시작한 규칙으로 돌아오는지 격자에서 확인하고, 설명에 근거를 적어 보세요.
+          </p>
+        </details>
         <div className="controls">
           <button
             type="button"
@@ -75,7 +85,7 @@ export function ResultPanel({
                   {record.createdAt.slice(0, 10)}{' '}
                   {record.createdAt.slice(11, 16)} ·{' '}
                   {record.parameters.repeatRows}×{record.parameters.repeatCols} ·{' '}
-                  {record.explanation || '설명 없음'}
+                  {record.explanation || '설명 미작성 · 초안'}
                 </span>
                 <span style={{ marginLeft: 'auto' }} className="row">
                   <button

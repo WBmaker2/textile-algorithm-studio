@@ -61,7 +61,7 @@ export function DesignPanel({
             </span>
           </div>
           <div className="rule-text">
-            행은 씨실, 열은 날실입니다. 방향키로 옮기고 Space로 바꿉니다.
+            씨실은 가로실, 날실은 세로실입니다. 행은 씨실, 열은 날실이고 방향키로 이동해 Space로 바꿉니다.
           </div>
         </div>
       </section>
@@ -131,8 +131,9 @@ export function DesignPanel({
             </button>
           </div>
           <p className="rule-text">
-            평직은 <code>R[i,j]=(i+j) mod 2</code>, 능직은{' '}
-            <code>(j−i) mod 4 &lt; 2</code>입니다.
+            식에서 <code>i</code>는 행, <code>j</code>는 열입니다. <code>mod</code>는 나눈 뒤 남는 수예요. 평직은{' '}
+            <code>R[i,j]=(i+j) mod 2</code>, 2:2 능직은{' '}
+            <code>(j−i) mod 4 &lt; 2</code> 규칙을 따릅니다.
           </p>
         </div>
       </section>

@@ -73,7 +73,7 @@ export function RepeatGrid({ matrix, onToggle, highlight }: Props) {
               type="button"
               className="pegplan__cell"
               aria-pressed={warpAbove}
-              aria-label={`씨실 ${row}, 날실 ${col}, ${
+              aria-label={`씨실 ${row + 1}, 날실 ${col + 1}, ${
                 warpAbove ? '날실이 위' : '씨실이 위'
               }`}
               data-row={row}

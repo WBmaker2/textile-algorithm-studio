@@ -49,7 +49,8 @@ describe('미션 판정', () => {
   })
 
   test('실패하면 이유를 알려준다', () => {
-    expect(checkPlain(twill22(4)).detail).toContain('평직 규칙')
-    expect(checkTwill(plainWeave(4)).detail).toContain('능직')
+    expect(checkPlain(twill22(4)).detail).toContain('한 칸씩 바꿔')
+    expect(checkTwill(plainWeave(4)).detail).toContain('대각 줄')
+    expect(checkStripe(plainWeave(4)).detail).toContain('한 줄을 같은 숫자로')
   })
 })

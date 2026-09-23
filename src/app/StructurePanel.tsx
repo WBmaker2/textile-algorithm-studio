@@ -42,7 +42,7 @@ export function StructurePanel({
   const cols = matrix[0]?.length ?? 0
 
   return (
-    <section className="panel" aria-labelledby="view-title">
+    <section className="panel" id="structure-panel" aria-labelledby="view-title">
       <div className="panel__head">
         <h2 className="panel__title" id="view-title">
           구조 보기

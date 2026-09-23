@@ -7,19 +7,19 @@ const MISSIONS: { id: MissionId; title: string; task: string; hint: string }[] =
     id: 'plain',
     title: '평직 짜기',
     task: '격자를 평직 규칙으로 맞춥니다.',
-    hint: 'R[i,j]=(i+j) mod 2. 모든 뜀실이 1교차가 되어야 합니다.',
+    hint: '각 가로줄에서 위아래가 번갈고, 다음 줄은 반대에서 시작합니다.',
   },
   {
     id: 'twill',
     title: '대각 능직 짜기',
     task: '2:2 능직의 대각 무늬를 만듭니다.',
-    hint: '(j−i) mod 4 < 2, 또는 반대 대각도 됩니다.',
+    hint: '2칸은 위, 다음 2칸은 아래로 이어지는 대각선 무늬를 만듭니다. 반대 방향도 됩니다.',
   },
   {
     id: 'stripe',
     title: '줄무늬 짜기',
     task: '반복 크기를 늘리지 않고 줄무늬를 만듭니다.',
-    hint: '한 열이나 한 행 전체를 같은 상태로 채워 보세요.',
+    hint: '가로나 세로 한 줄을 모두 1 또는 모두 0으로 채워 보세요.',
   },
 ]
 
@@ -75,7 +75,7 @@ export function MissionPanel({ matrix }: Props) {
                   style={{ marginLeft: 'auto' }}
                   onClick={() => check(mission.id)}
                 >
-                  확인
+                  {mission.title.replace(' 짜기', '')} 확인
                 </button>
               </div>
               <p className="rule-text">{mission.task}</p>

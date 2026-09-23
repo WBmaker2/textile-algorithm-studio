@@ -17,10 +17,14 @@ export function checkPlain(matrix: Matrix): MissionCheck {
   const size = squareSize(matrix)
   if (size === null) return fail('격자가 2~8 크기의 정사각형이 아닙니다.')
   if (!equals(matrix, plainWeave(size))) {
-    return fail('평직 규칙 R[i,j]=(i+j) mod 2와 다릅니다.')
+    return fail(
+      '교차마다 위아래가 번갈아야 해요. 평직 버튼을 눌러 보고 다른 칸을 한 칸씩 바꿔 보세요.',
+    )
   }
   if (inspectWeave(matrix).maxFloat !== 1) {
-    return fail('평직의 모든 뜀실 길이는 1이어야 합니다.')
+    return fail(
+      '평직은 모든 교차에서 위아래가 바뀌어야 해요. 평직 버튼으로 격자를 다시 맞춰 보세요.',
+    )
   }
   return {
     pass: true,
@@ -33,10 +37,14 @@ export function checkTwill(matrix: Matrix): MissionCheck {
   if (size === null) return fail('격자가 2~8 크기의 정사각형이 아닙니다.')
   const mirror = equals(matrix, twill22Mirror(size))
   if (!equals(matrix, twill22(size)) && !mirror) {
-    return fail('2:2 능직의 대각 규칙과 다릅니다.')
+    return fail(
+      '2칸은 위, 다음 2칸은 아래로 이어지는 대각 줄을 만들어 보세요. 능직 버튼과 비교해도 좋아요.',
+    )
   }
   if (inspectWeave(matrix).maxFloat !== 2) {
-    return fail('표준 2:2 능직의 뜀실 길이는 2입니다.')
+    return fail(
+      '뜀실 길이는 2가 아니에요. 각 실에서 위쪽이 2교차씩 이어지도록 대각 줄을 다시 살펴보세요.',
+    )
   }
   return {
     pass: true,
@@ -52,10 +60,14 @@ export function checkStripe(matrix: Matrix): MissionCheck {
   const columnStripes = everyIndex(size, (j) => uniformColumn(matrix, j))
   const rowStripes = everyIndex(size, (i) => uniformRow(matrix, i))
   if (!columnStripes && !rowStripes) {
-    return fail('한 줄 전체가 같은 상태인 열이나 행이 없습니다.')
+    return fail(
+      '아직 같은 상태로 채운 줄이 없어요. 가로나 세로 한 줄을 같은 숫자로 채워 보세요.',
+    )
   }
   if (matrix.every((row) => row.every((cell) => cell === matrix[0][0]))) {
-    return fail('격자 전체가 한 상태이면 줄무늬가 아니라 한 장입니다.')
+    return fail(
+      '모든 칸이 같은 숫자라 줄무늬가 아니에요. 다른 줄 하나를 반대로 바꿔 줄무늬를 만들어 보세요.',
+    )
   }
   return {
     pass: true,

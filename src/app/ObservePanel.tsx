@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { plainWeave } from '../engine/weaveModel'
 import { predictionLabel } from './StartScreen'
 import { SurfacePreview } from './SurfacePreview'
@@ -7,13 +6,20 @@ type Props = {
   prediction: string
   warpColor: string
   weftColor: string
+  showRule: boolean
+  onToggleRule: () => void
 }
 
 const REFERENCE = plainWeave(4)
 const CORRECT_ID = 'alternate'
 
-export function ObservePanel({ prediction, warpColor, weftColor }: Props) {
-  const [showRule, setShowRule] = useState(false)
+export function ObservePanel({
+  prediction,
+  warpColor,
+  weftColor,
+  showRule,
+  onToggleRule,
+}: Props) {
   const correct = prediction === CORRECT_ID
 
   return (
@@ -47,7 +53,7 @@ export function ObservePanel({ prediction, warpColor, weftColor }: Props) {
             type="button"
             className="ghost-button ghost-button--sm"
             aria-pressed={showRule}
-            onClick={() => setShowRule((prev) => !prev)}
+            onClick={onToggleRule}
           >
             {showRule ? '1/0 규칙 숨기기' : '1/0 규칙 보기'}
           </button>
